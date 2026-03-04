@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback } from 'react'
 import { gsap } from 'gsap'
-import { Zap, Timer, Brain, TrendingDown, Shield, BarChart3, FileText, Globe2 } from 'lucide-react'
+import { Zap, Timer, Brain, TrendingDown, Shield, BarChart3, Star, Globe, Bookmark, GitBranch, Bot, Sliders } from 'lucide-react'
 
 export interface BentoCardProps {
   color?: string
@@ -11,6 +11,7 @@ export interface BentoCardProps {
   label?: React.ReactNode
   textAutoHide?: boolean
   disableAnimations?: boolean
+  comingSoon?: boolean
 }
 
 export interface BentoProps {
@@ -35,51 +36,79 @@ const MOBILE_BREAKPOINT = 768
 const cardData: BentoCardProps[] = [
   {
     color: '#0a0a0a',
-    title: 'Instant Optimization',
-    description: 'Compress prompts in milliseconds with zero latency. Our algorithms run entirely client-side.',
+    title: 'Instant Compression',
+    description: 'Compress prompts in milliseconds. Zero meaning lost. Up to 80% fewer tokens.',
     label: <Zap className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
-    title: 'Real-Time Token Counter',
-    description: 'See your token count update live as you type. Know exactly what each prompt costs before sending.',
+    title: 'Real-Time Counter',
+    description: 'Token count and rupee cost updates live as you type. Know your cost before you send.',
     label: <Timer className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
     title: 'Smart Compression',
-    description: 'Three-tier compression that preserves semantic meaning while stripping unnecessary verbosity.',
-    label: <Brain className="h-6 w-6 text-zinc-300" />,
+    description: 'Three tiers: Light, Medium, Aggressive. Powered by LLMLingua. You control the depth.',
+    label: <Sliders className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
     title: 'Cost Reduction',
-    description: 'Cut your AI API costs by up to 60%. See savings calculated in real-time across multiple models.',
+    description: 'Cut AI API costs by up to 80%. See exact savings in Indian Rupees across every model.',
     label: <TrendingDown className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
     title: 'Privacy First',
-    description: 'Your prompts never leave your browser. No server processing, no data storage, no tracking.',
+    description: 'Your prompts never leave your browser. No server storage. No logs. Ever.',
     label: <Shield className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
-    title: 'Multi-Model Comparison',
-    description: 'Compare costs across GPT-4o, Claude, Gemini, and Copilot in a single view.',
+    title: 'Multi-Model Compare',
+    description: 'Compare exact costs across GPT-4o, Claude, Gemini and Copilot side by side.',
     label: <BarChart3 className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
     title: 'Prompt Scoring',
-    description: 'Get instant quality assessments with actionable feedback to improve your prompt engineering.',
-    label: <FileText className="h-6 w-6 text-zinc-300" />,
+    description: 'Quality score out of 10 before you send. Know if your prompt is good or needs work.',
+    label: <Star className="h-6 w-6 text-zinc-300" />,
   },
   {
     color: '#0a0a0a',
     title: 'Works Everywhere',
-    description: 'Use with any AI model or API. Optimize once, use anywhere — ChatGPT, API, or custom apps.',
-    label: <Globe2 className="h-6 w-6 text-zinc-300" />,
+    description: 'Any AI model. Any API. Optimize once, use everywhere.',
+    label: <Globe className="h-6 w-6 text-zinc-300" />,
+  },
+  {
+    color: '#0a0a0a',
+    title: 'Auto Context Memory',
+    description: 'VS Code extension silently reads your files, git history, past prompts and coding patterns. Auto-generates a memory.md file for your project. Zero manual input. Always compressed under 500 tokens. Updates itself as your project evolves.',
+    label: <Brain className="h-6 w-6 text-zinc-300" />,
+    comingSoon: true,
+  },
+  {
+    color: '#0a0a0a',
+    title: 'Smart Error Bookmarks',
+    description: 'Extension watches your terminal for errors. Auto-logs every error, the fix, the file and line. If the same error appears again, Ottr already knows the fix. Bookmark any code block with a note. Fully searchable inside VS Code sidebar.',
+    label: <Bookmark className="h-6 w-6 text-zinc-300" />,
+    comingSoon: true,
+  },
+  {
+    color: '#0a0a0a',
+    title: 'GitHub Integration',
+    description: 'Connect your repo. Ottr auto-compresses your code context before sending to Copilot. Learns your codebase style. Suggests which files to exclude. Saves up to 80% tokens on large repos.',
+    label: <GitBranch className="h-6 w-6 text-zinc-300" />,
+    comingSoon: true,
+  },
+  {
+    color: '#0a0a0a',
+    title: 'Autonomous Agent',
+    description: 'Give Ottr one goal. It breaks it into tasks, executes them one by one, marks complete in your memory.md todo list, and prepares the optimized prompt for the next task automatically using full prior context. Three modes: Manual, Semi-Auto, Full Auto.',
+    label: <Bot className="h-6 w-6 text-zinc-300" />,
+    comingSoon: true,
   },
 ]
 
@@ -658,6 +687,11 @@ const MagicBento = ({
                   <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-2xl">
                     {card.label}
                   </span>
+                  {card.comingSoon && (
+                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-300/10 text-zinc-400 border border-zinc-300/20 font-medium">
+                      Coming Soon
+                    </span>
+                  )}
                 </div>
                 <div className="relative text-white">
                   <h3 className={`mb-2 text-4xl font-semibold leading-tight tracking-tight xl:text-3xl ${textAutoHide ? 'text-clamp-1' : ''}`}>

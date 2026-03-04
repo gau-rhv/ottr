@@ -13,18 +13,22 @@ import {
   Github,
   Twitter,
   Linkedin,
+  Leaf,
+  Flame,
+  Code,
+  Smartphone,
+  Bot,
 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { NavBarDemo } from '@/components/ui/tubelight-navbar-demo'
-import { DisplayCardsDemo } from '@/components/ui/display-cards-demo'
-import { GooeyText } from '@/components/ui/gooey-text-morphing'
+import { Compare } from '@/components/ui/compare'
 
 const Dither = dynamic(
   () => import('@/components/ui/dither'),
   { ssr: false }
 )
 import MagicBento from '@/components/ui/magic-bento'
-import { TestimonialsDemo } from '@/components/ui/testimonials-demo'
+import TestimonialsV2 from '@/components/ui/testimonial-v2'
 
 const SpiralAnimation = dynamic(
   () => import('@/components/ui/spiral-animation').then((m) => ({ default: m.SpiralAnimation })),
@@ -189,9 +193,9 @@ function calculateCost(tokens: number, model: keyof typeof MODEL_PRICING): numbe
 
 // ─── Compression Levels ───────────────────────────────────────
 const COMPRESSION_LEVELS = [
-  { id: 'light' as const, label: 'Light', desc: 'Remove filler words', icon: '🌿' },
-  { id: 'medium' as const, label: 'Medium', desc: 'Simplify phrasing', icon: '⚡' },
-  { id: 'aggressive' as const, label: 'Aggressive', desc: 'Maximum compression', icon: '🔥' },
+  { id: 'light' as const, label: 'Light', desc: 'Remove filler words', iconName: 'leaf' as const },
+  { id: 'medium' as const, label: 'Medium', desc: 'Simplify phrasing', iconName: 'zap' as const },
+  { id: 'aggressive' as const, label: 'Aggressive', desc: 'Maximum compression', iconName: 'flame' as const },
 ]
 
 // ─── Pricing ──────────────────────────────────────────────────
@@ -225,6 +229,48 @@ const PRICING = [
   },
 ]
 
+const HERO_HEADLINES = [
+  'Write less tokens.',
+  'Spend less money.',
+  'Build faster.',
+  'Prompt smarter.',
+  'Ship more.',
+]
+
+function HeroCyclingHeadline() {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % HERO_HEADLINES.length)
+    }, 2500)
+    return () => clearInterval(interval)
+  }, [])
+
+  return (
+    <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] min-h-[1.2em]">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={HERO_HEADLINES[index]}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.5, ease: 'easeInOut' }}
+          className="block bg-gradient-to-r from-zinc-100 via-zinc-300 to-zinc-100 bg-clip-text text-transparent"
+        >
+          {HERO_HEADLINES[index]}
+        </motion.span>
+      </AnimatePresence>
+    </h1>
+  )
+}
+
+const COMPRESSION_ICONS = {
+  leaf: Leaf,
+  zap: Zap,
+  flame: Flame,
+} as const
+
 // ═══════════════════════════════════════════════════════════════
 // MAIN PAGE COMPONENT
 // ═══════════════════════════════════════════════════════════════
@@ -232,7 +278,12 @@ export default function Home() {
   const PRELOADER_DURATION_MS = 15000
   const PRELOADER_REVEAL_LEAD_MS = 3000
 
-  const [showPreloader, setShowPreloader] = useState(true)
+  const [showPreloader, setShowPreloader] = useState(() => {
+    if (typeof window !== 'undefined' && sessionStorage.getItem('ottr-preloader-seen')) {
+      return false
+    }
+    return true
+  })
   const [preloaderReady, setPreloaderReady] = useState(false)
   const [prompt, setPrompt] = useState('')
   const [compressionLevel, setCompressionLevel] = useState<'light' | 'medium' | 'aggressive'>('medium')
@@ -279,6 +330,7 @@ export default function Home() {
   }, [optimizedResult])
 
   const handleEnter = useCallback(() => {
+    sessionStorage.setItem('ottr-preloader-seen', '1')
     setShowPreloader(false)
   }, [])
 
@@ -363,42 +415,33 @@ export default function Home() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm mb-8">
               <span className="w-2 h-2 rounded-full bg-zinc-300 animate-pulse" />
-              <span className="text-xs text-muted-foreground">Now in public beta</span>
+              <span className="text-xs text-white">Now in public beta</span>
             </div>
 
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] flex flex-col items-center">
-              Write less.
-              <span className="block h-[1.2em] relative">
-                <GooeyText
-                  texts={["Mean more.", "Save tokens.", "Ship faster."]}
-                  morphTime={1.2}
-                  cooldownTime={2}
-                  className="w-full justify-center"
-                  textClassName="bg-gradient-to-r from-zinc-100 via-zinc-300 to-zinc-100 bg-clip-text text-transparent"
-                />
-              </span>
-            </h1>
+            <HeroCyclingHeadline />
 
-            <p className="mt-6 sm:mt-8 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Ottr compresses your AI prompts without losing meaning.
-              Save up to 60% on tokens across GPT-4o, Claude, Gemini, and Copilot.
-            </p>
+            {/* Intro paragraph & CTAs */}
+            <div className="max-w-3xl mx-auto px-6 sm:px-12 py-8 mt-6 sm:mt-8">
+              <p className="text-lg sm:text-xl text-white max-w-2xl mx-auto leading-relaxed">
+                Ottr compresses your AI prompts by up to 80%.
+                Save tokens across GPT-4o, Claude, Gemini and Copilot.
+                Built for developers who think in systems.
+              </p>
 
-            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button
-                onClick={scrollToOptimizer}
-                className="group flex items-center gap-2 bg-gradient-to-r from-zinc-300 to-zinc-500
-                  text-white px-8 py-3.5 rounded-xl text-base font-medium hover:opacity-90 transition-all
-                  shadow-lg shadow-zinc-500/20 cursor-pointer"
-              >
-                Try the Optimizer
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-              <a href="#features"
-                className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors px-6 py-3.5 text-base">
-                Learn more
-                <ChevronRight className="w-4 h-4" />
-              </a>
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button
+                  onClick={scrollToOptimizer}
+                  className="group flex items-center gap-2 bg-white text-zinc-950 px-8 py-3.5 rounded-xl text-base font-semibold hover:bg-zinc-200 transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:-translate-y-0.5"
+                >
+                  Try the Optimizer
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
+                </button>
+                <a href="#features"
+                  className="group flex items-center gap-2 text-zinc-300 hover:text-white transition-all duration-300 px-6 py-3.5 text-base">
+                  Learn more
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                </a>
+              </div>
             </div>
           </motion.div>
 
@@ -406,20 +449,27 @@ export default function Home() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.6 }}
-            className="mt-16 sm:mt-20 grid grid-cols-3 gap-8 max-w-lg mx-auto"
+            className="mt-16 sm:mt-20 flex justify-center w-full"
           >
-            {[
-              { value: '60%', label: 'Token savings' },
-              { value: '4+', label: 'Models supported' },
-              { value: '0ms', label: 'Server latency' },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-zinc-300 to-zinc-500 bg-clip-text text-transparent">
-                  {stat.value}
+            <div className="grid grid-cols-3 gap-8 sm:gap-16 px-8 sm:px-12 py-6">
+              {[
+                { value: '80%', label: 'Token savings' },
+                { value: '6+', label: 'Models supported' },
+                { value: '0ms', label: 'Latency' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="text-center group cursor-default"
+                >
+                  <div className="text-2xl sm:text-3xl font-bold text-white transition-all duration-300 group-hover:scale-105">
+                    {stat.value}
+                  </div>
+                  <div className="text-xs sm:text-sm text-zinc-300 mt-1 transition-colors duration-300 group-hover:text-white">
+                    {stat.label}
+                  </div>
                 </div>
-                <div className="text-xs sm:text-sm text-muted-foreground mt-1">{stat.label}</div>
-              </div>
-            ))}
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
@@ -521,13 +571,13 @@ export default function Home() {
                         setCompressionLevel(level.id)
                         setOptimizedResult(null)
                       }}
-                      className={`flex flex-col items-center gap-1 px-3 py-3 rounded-xl border text-center transition-all cursor-pointer ${compressionLevel === level.id
-                        ? 'border-zinc-400 bg-zinc-400/10 text-foreground'
-                        : 'border-white/8 bg-white/3 text-muted-foreground hover:border-white/15 hover:bg-white/5'
+                      className={`group flex flex-col items-center gap-1 px-3 py-3 rounded-xl border text-center transition-all duration-300 transform cursor-pointer hover:-translate-y-1 hover:shadow-lg ${compressionLevel === level.id
+                        ? 'border-zinc-500 bg-zinc-500/10 text-zinc-100 shadow-[0_0_15px_rgba(255,255,255,0.05)]'
+                        : 'border-white/5 bg-white/5 text-zinc-400 hover:border-zinc-500/30 hover:bg-zinc-500/10 hover:text-zinc-200'
                         }`}
                     >
-                      <span className="text-lg">{level.icon}</span>
-                      <span className="text-xs font-medium">{level.label}</span>
+                      {(() => { const Icon = COMPRESSION_ICONS[level.iconName]; return <Icon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />; })()}
+                      <span className="text-xs font-semibold tracking-wide">{level.label}</span>
                     </button>
                   ))}
                 </div>
@@ -537,10 +587,10 @@ export default function Home() {
               <button
                 onClick={handleOptimize}
                 disabled={!prompt.trim() || isOptimizing}
-                className="w-full py-3.5 rounded-xl font-medium text-white text-sm
-                  bg-gradient-to-r from-zinc-300 to-zinc-500
-                  hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed
-                  transition-all animate-pulse-glow cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl font-semibold text-zinc-900 text-sm tracking-wide
+                  bg-gradient-to-r from-zinc-200 to-zinc-400
+                  hover:from-white hover:to-zinc-300 disabled:opacity-30 disabled:cursor-not-allowed
+                  transition-all duration-300 hover:shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
               >
                 {isOptimizing ? (
                   <>
@@ -554,6 +604,9 @@ export default function Home() {
                   </>
                 )}
               </button>
+              <p className="mt-3 text-xs text-zinc-500 text-center">
+                Compatible with GPT-4o · Claude · Gemini · Copilot · Cursor · Mistral
+              </p>
             </motion.div>
 
             {/* Output Panel */}
@@ -674,7 +727,7 @@ export default function Home() {
             </p>
           </motion.div>
 
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-16 lg:gap-24">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-16 lg:gap-20">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
@@ -694,7 +747,28 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="flex-shrink-0"
             >
-              <DisplayCardsDemo />
+              <div className="p-4 border rounded-3xl bg-neutral-950 border-white/10">
+                <Compare
+                  firstImage="/images/optimised-prompt.png"
+                  secondImage="/images/normal-prompt.png"
+                  firstImageClassName="object-cover object-left-top"
+                  secondImageClassname="object-cover object-left-top"
+                  className="h-[350px] w-[350px] md:h-[500px] md:w-[500px] rounded-2xl"
+                  slideMode="hover"
+                  autoplay
+                  autoplayDuration={4000}
+                />
+              </div>
+              <div className="flex items-center justify-between mt-6 px-2">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-500/10 border border-zinc-500/20 text-zinc-300 text-xs font-semibold tracking-wide justify-center backdrop-blur-sm transition-all duration-300 hover:bg-zinc-500/20 hover:border-zinc-400/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-pulse" />
+                  Optimised Prompt
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800/50 border border-zinc-700/50 text-zinc-400 text-xs font-semibold tracking-wide justify-center backdrop-blur-sm transition-all duration-300 hover:bg-zinc-800/80 hover:border-zinc-600/50">
+                  Normal Prompt
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
+                </div>
+              </div>
             </motion.div>
           </div>
 
@@ -813,6 +887,70 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ─── Coming Soon Section ───────────────────────────── */}
+      <section className="py-16 sm:py-24 border-t border-white/5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12 sm:mb-16"
+          >
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
+              We are just getting started.
+            </h2>
+            <p className="mt-4 text-muted-foreground text-lg max-w-2xl mx-auto">
+              Here is what is shipping next.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-5 sm:gap-6">
+            {[
+              {
+                icon: Code,
+                title: 'VS Code Extension',
+                desc: 'Live token counter in your sidebar. One click optimize before sending to Copilot. Auto-generated memory.md. Error bookmarking. Smart context compression. Your entire project history, always remembered.',
+              },
+              {
+                icon: Smartphone,
+                title: 'Mobile App',
+                desc: 'Ottr in your pocket. Optimize on the go. Voice input. Hindi and Hinglish support. Syncs with your VS Code extension and memory.',
+              },
+              {
+                icon: Bot,
+                title: 'Autonomous Agent',
+                desc: 'Give one goal. Ottr plans the work, executes tasks in order, checks them off in your memory.md todo list, and auto-prepares the next prompt with full context. Watch your project build itself.',
+              },
+            ].map((item, i) => {
+              const Icon = item.icon
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.1 }}
+                  className="group rounded-2xl border border-white/8 bg-card p-6 sm:p-8 relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:border-zinc-500/30"
+                >
+                  <span className="absolute top-4 right-4 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-300/10 text-zinc-400 border border-zinc-300/20 font-medium">
+                    Coming Soon
+                  </span>
+                  <div className="w-12 h-12 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center mb-6">
+                    <Icon className="w-6 h-6 text-zinc-300" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">{item.title}</h3>
+                  <p className="text-sm text-zinc-400 leading-relaxed mb-6">{item.desc}</p>
+                  <button className="px-5 py-2.5 rounded-xl text-sm font-medium border border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white transition-all duration-300 cursor-pointer">
+                    Join Waitlist
+                  </button>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* ─── Pricing Section ───────────────────────────────── */}
       <section id="pricing" className="py-16 sm:py-24 border-t border-white/5">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -839,9 +977,9 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.1 }}
-                className={`rounded-2xl border p-6 sm:p-8 relative overflow-hidden ${plan.highlighted
-                  ? 'border-zinc-300/40 bg-gradient-to-b from-zinc-300/8 to-transparent'
-                  : 'border-white/8 bg-card'
+                className={`group rounded-2xl border p-6 sm:p-8 relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl ${plan.highlighted
+                  ? 'border-zinc-300/40 bg-gradient-to-b from-zinc-300/8 to-transparent shadow-[0_0_30px_rgba(255,255,255,0.05)] hover:shadow-[0_0_40px_rgba(255,255,255,0.1)]'
+                  : 'border-white/8 bg-card hover:border-white/20'
                   }`}
               >
                 {plan.highlighted && (
@@ -875,9 +1013,9 @@ export default function Home() {
                 </ul>
 
                 <button
-                  className={`w-full py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${plan.highlighted
-                    ? 'bg-gradient-to-r from-zinc-300 to-zinc-500 text-white hover:opacity-90 shadow-lg shadow-zinc-500/20'
-                    : 'bg-white/5 text-foreground hover:bg-white/10 border border-white/10'
+                  className={`w-full py-3 rounded-xl text-sm font-semibold transition-all duration-300 transform group-hover:scale-[1.02] cursor-pointer ${plan.highlighted
+                    ? 'bg-gradient-to-r from-zinc-300 to-zinc-500 text-white hover:from-white hover:to-zinc-300 hover:text-zinc-900 shadow-lg shadow-zinc-500/20'
+                    : 'bg-white/5 text-zinc-300 hover:bg-zinc-800 hover:text-white border border-white/10 hover:border-zinc-600/50'
                     }`}
                 >
                   {plan.cta}
@@ -889,17 +1027,9 @@ export default function Home() {
       </section>
 
       {/* ─── Testimonials ─────────────────────────────────── */}
-      <section className="border-t border-white/5 py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">What users say</h2>
-            <p className="mt-3 text-muted-foreground">Real feedback from teams using Ottr to optimize prompts daily.</p>
-          </div>
-          <div className="flex justify-center">
-            <TestimonialsDemo />
-          </div>
-        </div>
-      </section>
+      <div className="border-t border-white/5">
+        <TestimonialsV2 />
+      </div>
 
       <footer className="border-t border-white/5 py-12 sm:py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -919,45 +1049,47 @@ export default function Home() {
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Product</h4>
               <ul className="space-y-2.5">
-                <li><a href="#optimizer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Optimizer</a></li>
-                <li><a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Features</a></li>
-                <li><a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a></li>
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API</a></li>
+                <li><a href="#optimizer" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Optimizer</a></li>
+                <li><a href="#features" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Features</a></li>
+                <li><a href="#pricing" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Pricing</a></li>
+                <li><a href="/extension" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Extension</a></li>
+                <li><a href="/app" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Mobile App</a></li>
+                <li><a href="/api-docs" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">API</a></li>
               </ul>
             </div>
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Company</h4>
               <ul className="space-y-2.5">
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About</a></li>
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Blog</a></li>
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Careers</a></li>
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Contact</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">About</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Blog</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Careers</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Contact</a></li>
               </ul>
             </div>
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Legal</h4>
               <ul className="space-y-2.5">
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy</a></li>
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms</a></li>
-                <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Privacy</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Terms</a></li>
+                <li><a href="#" className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-300">Security</a></li>
               </ul>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between pt-8 border-t border-white/5 gap-4">
             <p className="text-xs text-muted-foreground">
-              © 2026 Ottr. All rights reserved.
+              &copy; 2026 Ottr. Made in India.
             </p>
             <div className="flex items-center gap-4">
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a href="#" className="text-zinc-500 hover:text-zinc-300 hover:-translate-y-0.5 transition-all duration-300">
                 <Twitter className="w-4 h-4" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a href="#" className="text-zinc-500 hover:text-zinc-300 hover:-translate-y-0.5 transition-all duration-300">
                 <Github className="w-4 h-4" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a href="#" className="text-zinc-500 hover:text-zinc-300 hover:-translate-y-0.5 transition-all duration-300">
                 <Linkedin className="w-4 h-4" />
               </a>
             </div>

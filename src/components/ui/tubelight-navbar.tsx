@@ -10,6 +10,7 @@ interface NavItem {
   name: string
   url: string
   icon: LucideIcon
+  badge?: boolean
 }
 
 interface NavBarProps {
@@ -38,7 +39,7 @@ export function NavBar({ items, className }: NavBarProps) {
         className,
       )}
     >
-      <div className="flex items-center gap-3 bg-background/70 border border-border backdrop-blur-lg py-1 px-1 rounded-full shadow-lg">
+      <div className="flex items-center gap-1 sm:gap-2 bg-background/70 border border-border backdrop-blur-lg py-1 px-1 rounded-full shadow-lg">
         {items.map((item) => {
           const Icon = item.icon
           const isActive = activeTab === item.name
@@ -49,15 +50,25 @@ export function NavBar({ items, className }: NavBarProps) {
               href={item.url}
               onClick={() => setActiveTab(item.name)}
               className={cn(
-                "relative cursor-pointer text-sm font-semibold px-6 py-2 rounded-full transition-colors",
+                "relative cursor-pointer text-sm font-semibold px-4 sm:px-5 py-2 rounded-full transition-colors",
                 "text-foreground/80 hover:text-foreground",
                 isActive && "bg-muted text-foreground",
               )}
             >
               {isMobile ? (
-                <Icon size={18} strokeWidth={2.5} />
+                <div className="relative">
+                  <Icon size={18} strokeWidth={2.5} />
+                  {item.badge && (
+                    <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse" />
+                  )}
+                </div>
               ) : (
-                <span>{item.name}</span>
+                <span className="relative">
+                  {item.name}
+                  {item.badge && (
+                    <span className="absolute -top-0.5 -right-2 w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse" />
+                  )}
+                </span>
               )}
               {isActive && (
                 <motion.div
@@ -80,6 +91,13 @@ export function NavBar({ items, className }: NavBarProps) {
             </Link>
           )
         })}
+
+        <Link
+          href="#optimizer"
+          className="ml-1 px-4 sm:px-5 py-2 rounded-full text-sm font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-all duration-300 whitespace-nowrap"
+        >
+          {isMobile ? "Try" : "Try Ottr Free"}
+        </Link>
       </div>
     </div>
   )
